@@ -426,10 +426,11 @@ class EmailService {
         }
 
         try {
+            const { idempotencyKey, ...smtpMessage } = message;
             await transporter.sendMail({
                 from: config.email.from,
                 replyTo: config.email.replyTo || undefined,
-                ...message
+                ...smtpMessage
             });
             console.log(`Email sent successfully to ${message.to}`);
         } catch (error) {
@@ -478,7 +479,8 @@ class EmailService {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${config.email.resendApiKey}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    ...(message.idempotencyKey ? { 'Idempotency-Key': message.idempotencyKey } : {})
                 },
                 body: JSON.stringify({
                     from: config.email.from,
@@ -509,7 +511,7 @@ class EmailService {
 
             const result = await response.json();
             console.log(`Email sent successfully via Resend to ${message.to}`, { id: result.id });
-            return { sent: true, skipped: false };
+            return { sent: true, skipped: false, providerMessageId: result.id || null };
         } catch (error) {
             const failure = this.describeDeliveryError(error);
 
