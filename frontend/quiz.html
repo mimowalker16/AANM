@@ -1,1 +1,68 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz AANM</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./quiz.css"><script src="/api-config.js"></script></head><body class="quiz-page"><header class="quiz-header"><a href="./index.html"><img src="./assets/images/logo.png" alt="AANM"></a><span>Évaluation AANM</span></header><main class="quiz-main"><div id="message" role="status" aria-live="polite"></div><section id="intro"><h1 id="title">Chargement du quiz…</h1><p id="instructions"></p><p id="quizInfo"></p><form id="identity"><label>Nom et prénom<input id="name" required maxlength="120" autocomplete="name"></label><label>Adresse email<input id="email" type="email" required maxlength="254" autocomplete="email"></label><p>Votre nom, votre email vérifié, vos réponses et votre résultat sont utilisés pour gérer cette évaluation. Les données sont conservées pendant <span id="retention">la durée indiquée par l’association</span> après la finalisation de l’évaluation, sous réserve de la correction et de l’envoi du résultat. Pour demander leur suppression, contactez <a href="mailto:cabinet@aanmassal.org">cabinet@aanmassal.org</a>.</p><button type="submit">Recevoir un code</button></form><form id="verification" hidden><label>Code reçu par email<input id="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><p>Le chronomètre commence lorsque vous démarrez. Une tentative commencée est comptabilisée. À la fin du temps, les dernières réponses enregistrées seront envoyées ; celles qui ne sont pas encore enregistrées peuvent être perdues.</p><button type="submit">Démarrer le quiz</button><button type="button" id="back">Modifier mes informations</button></form></section><section id="test" hidden><div class="quiz-bar"><h1 id="testTitle">Votre évaluation</h1><strong id="timer" aria-label="Temps restant"></strong></div><p id="saveStatus" role="status" aria-live="polite"></p><button type="button" id="retrySave" hidden>Réessayer l’enregistrement</button><div id="questions"></div><button type="button" id="submit">Terminer et envoyer</button></section><section id="result" hidden><h1>Évaluation terminée</h1><p id="resultText"></p><a href="./index.html">Retour à l’accueil</a></section></main><script type="module" src="./quiz.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Quiz AANM</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./quiz.css">
+    <script src="/api-config.js"></script>
+</head>
+<body class="quiz-page quiz-page--participant">
+    <header class="quiz-header">
+        <div class="quiz-header__inner">
+            <a class="quiz-brand" href="./index.html" aria-label="AANM, retour à l’accueil">
+                <img src="./assets/images/logo.png" alt="">
+                <span><strong>AANM</strong><small>Association Algérienne de Nutrition Maghrébine</small></span>
+            </a>
+            <span class="quiz-header__context">Espace évaluation</span>
+        </div>
+    </header>
+    <main class="quiz-main" id="main-content">
+        <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+        <section id="intro" class="participant-intro" aria-labelledby="title">
+            <div class="participant-intro__heading">
+                <h1 id="title">Chargement du quiz…</h1>
+                <p id="instructions" class="quiz-lead"></p>
+                <p id="quizInfo" class="quiz-info"></p>
+            </div>
+            <div class="participant-form-panel">
+                <ol class="quiz-steps" aria-label="Étapes de l’évaluation">
+                    <li id="stepIdentity" aria-current="step"><span>1</span> Vos informations</li>
+                    <li id="stepVerification"><span>2</span> Vérification</li>
+                    <li id="stepTest"><span>3</span> Évaluation</li>
+                </ol>
+                <form id="identity" class="participant-form">
+                    <div class="section-heading"><h2>Avant de commencer</h2><p>Renseignez vos informations pour recevoir votre code de vérification.</p></div>
+                    <label for="name">Nom et prénom<input id="name" name="name" required maxlength="120" autocomplete="name" placeholder="Votre nom complet"></label>
+                    <label for="email">Adresse email<input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="vous@exemple.com"></label>
+                    <p class="privacy-note">Votre nom, votre email vérifié, vos réponses et votre résultat sont utilisés pour gérer cette évaluation. Les données sont conservées pendant <span id="retention">la durée indiquée par l’association</span> après la finalisation de l’évaluation, sous réserve de la correction et de l’envoi du résultat. Pour demander leur suppression, contactez <a href="mailto:cabinet@aanmassal.org">cabinet@aanmassal.org</a>.</p>
+                    <div class="form-actions"><button type="submit" class="button button--primary">Recevoir un code</button></div>
+                </form>
+                <form id="verification" class="participant-form" hidden>
+                    <div class="section-heading"><h2>Vérifiez votre adresse</h2><p>Saisissez le code reçu par email pour accéder à l’évaluation.</p></div>
+                    <label for="code">Code de vérification<input id="code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="Code à 6 chiffres"></label>
+                    <p class="privacy-note">Le chronomètre commence lorsque vous démarrez. Une tentative commencée est comptabilisée. À la fin du temps, les dernières réponses enregistrées seront envoyées ; celles qui ne sont pas encore enregistrées peuvent être perdues.</p>
+                    <div class="form-actions"><button type="submit" class="button button--primary">Démarrer le quiz</button><button type="button" id="back" class="button button--text">Modifier mes informations</button></div>
+                </form>
+            </div>
+        </section>
+        <section id="test" class="participant-test" hidden aria-labelledby="testTitle">
+            <div class="test-toolbar">
+                <div class="test-toolbar__heading"><h1 id="testTitle" tabindex="-1">Votre évaluation</h1><p>Vos réponses sont enregistrées pendant l’évaluation.</p></div>
+                <div class="test-timer"><span>Temps restant</span><strong id="timer" aria-label="Temps restant"></strong></div>
+            </div>
+            <div class="test-progress"><div class="test-progress__labels"><span id="progressLabel">0 question répondue sur 0</span><span id="saveStatus" role="status" aria-live="polite"></span></div><progress id="progressBar" value="0" max="100" aria-label="Questions répondues"></progress><button type="button" id="retrySave" class="button button--secondary" hidden>Réessayer l’enregistrement</button></div>
+            <div id="questions" class="question-list"></div>
+            <div class="test-submit"><div><h2>Prêt à terminer ?</h2><p>Vérifiez vos réponses avant de les envoyer.</p></div><button type="button" id="submit" class="button button--primary">Terminer et envoyer</button></div>
+        </section>
+        <section id="result" class="result-panel" hidden aria-labelledby="resultTitle">
+            <div class="result-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg></div>
+            <h1 id="resultTitle" tabindex="-1">Évaluation terminée</h1><p id="resultText" class="quiz-lead"></p><a class="button button--secondary" href="./index.html">Retour à l’accueil</a>
+        </section>
+    </main>
+    <footer class="quiz-footer"><span>AANM</span><a href="mailto:cabinet@aanmassal.org">Besoin d’aide ?</a></footer>
+    <script type="module" src="./quiz.js"></script>
+</body>
+</html>

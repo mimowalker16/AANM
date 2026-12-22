@@ -1,1 +1,38 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz - Administration AANM</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./quiz.css"><script src="/api-config.js"></script></head><body class="quiz-page"><header class="quiz-header"><a href="./admin-dashboard.html"><img src="./assets/images/logo.png" alt="AANM"></a><span>Administration des quiz</span></header><main class="quiz-main"><a href="./admin-dashboard.html">Retour au tableau de bord</a><h1>Quiz et évaluations</h1><div id="message" role="status" aria-live="polite"></div><section id="list"><div class="quiz-actions"><button id="newQuiz">Créer un quiz</button><button id="refresh">Actualiser</button></div><div id="quizzes" class="quiz-admin-list"></div></section><section id="editor" hidden><h2 id="editorTitle">Créer un quiz</h2><p class="quiz-muted">Après la première tentative, les questions et paramètres sont verrouillés.</p><form id="quizForm" class="quiz-fields"><label>Titre<input id="title" maxlength="200" required></label><label>Instructions<textarea id="instructions" maxlength="10000"></textarea></label><div class="quiz-grid"><label>Durée en minutes<input id="duration" type="number" min="1" max="1440" value="30" required></label><label>Tentatives par email<input id="attemptLimit" type="number" min="1" max="100" value="1" required></label><label>Seuil de réussite (%)<input id="passing" type="number" min="0" max="100" step="0.01" value="50" required></label></div><div id="questionEditor"></div><div class="quiz-actions"><button type="button" id="addQuestion">Ajouter une question</button><button type="submit">Enregistrer le brouillon</button><button type="button" id="cancelEditor">Annuler</button></div></form></section><section id="attempts" hidden><h2 id="attemptTitle">Tentatives</h2><button type="button" id="backList">Retour aux quiz</button><div id="attemptList" class="quiz-admin-list"></div></section><section id="review" hidden><h2>Correction</h2><div id="reviewContent"></div><form id="gradeForm"><div id="gradeFields" class="quiz-fields"></div><div class="quiz-actions"><button type="submit">Finaliser et envoyer le résultat</button><button type="button" id="backAttempts">Annuler</button></div></form></section></main><script type="module" src="./admin-quizzes.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex,nofollow"><title>Quiz - Administration AANM</title>
+    <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./quiz.css"><script src="/api-config.js"></script>
+</head>
+<body class="quiz-page quiz-page--admin">
+    <header class="quiz-header"><div class="quiz-header__inner"><a class="quiz-brand" href="./admin-dashboard.html" aria-label="AANM, administration"><img src="./assets/images/logo.png" alt=""><span><strong>AANM</strong><small>Administration</small></span></a><a class="quiz-header__link" href="./admin-dashboard.html">Tableau de bord</a></div></header>
+    <main class="quiz-main" id="main-content">
+        <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="./admin-dashboard.html">Administration</a><span aria-hidden="true">/</span><span>Quiz et évaluations</span></nav>
+        <div class="admin-page-heading"><div><h1>Quiz et évaluations</h1><p>Créez vos évaluations et suivez les réponses des participants.</p></div></div>
+        <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+        <section id="list" aria-label="Liste des évaluations">
+            <div class="list-toolbar"><div><h2>Vos évaluations</h2><p id="listSummary">Gérez vos quiz et leurs tentatives.</p></div><button id="newQuiz" class="button button--primary" type="button">Créer un quiz</button></div>
+            <div class="list-filters"><label for="quizSearch" class="sr-only">Rechercher un quiz</label><input type="search" id="quizSearch" placeholder="Rechercher un quiz"><label for="quizStatus" class="sr-only">Filtrer par statut</label><select id="quizStatus"><option value="">Tous les statuts</option><option value="draft">Brouillons</option><option value="published">Publiés</option><option value="closed">Fermés</option></select><button id="refresh" class="button button--secondary" type="button">Actualiser</button></div>
+            <div id="quizzes" class="quiz-admin-list" aria-live="polite"></div>
+        </section>
+        <section id="editor" hidden aria-labelledby="editorTitle">
+            <div class="view-heading"><div><h2 id="editorTitle">Créer un quiz</h2><p>Après la première tentative, les questions et paramètres sont verrouillés.</p></div></div>
+            <form id="quizForm" class="quiz-fields">
+                <div class="editor-section"><div class="section-heading"><h3>Informations générales</h3><p>Ces informations seront visibles avant le début de l’évaluation.</p></div>
+                    <div class="quiz-fields"><label for="title">Titre<input id="title" maxlength="200" required placeholder="Titre de l’évaluation"></label><label for="instructions">Instructions <span class="field-optional">Facultatif</span><textarea id="instructions" maxlength="10000" rows="3" placeholder="Consignes à communiquer aux participants"></textarea></label></div>
+                </div>
+                <div class="editor-section"><div class="section-heading"><h3>Paramètres</h3><p>Définissez les conditions de participation et de réussite.</p></div>
+                    <div class="quiz-grid"><label for="duration">Durée <span class="field-hint">en minutes</span><input id="duration" type="number" min="1" max="1440" value="30" required></label><label for="attemptLimit">Tentatives <span class="field-hint">par adresse email</span><input id="attemptLimit" type="number" min="1" max="100" value="1" required></label><label for="passing">Seuil de réussite <span class="field-hint">en pourcentage</span><input id="passing" type="number" min="0" max="100" step="0.01" value="50" required></label></div>
+                </div>
+                <div class="question-editor-heading"><div><h3>Questions</h3><p>Ajoutez les questions et indiquez les bonnes réponses.</p></div><button type="button" id="addQuestion" class="button button--secondary">Ajouter une question</button></div>
+                <div id="questionEditor" class="question-editor"></div>
+                <div class="editor-footer"><p>Vérifiez vos questions avant l’enregistrement.</p><div class="form-actions"><button type="button" id="cancelEditor" class="button button--secondary">Annuler</button><button type="submit" class="button button--primary">Enregistrer le quiz</button></div></div>
+            </form>
+        </section>
+        <section id="attempts" hidden aria-labelledby="attemptTitle"><div class="view-heading"><div><h2 id="attemptTitle">Tentatives</h2><p>Consultez les résultats et corrigez les réponses libres.</p></div><button type="button" id="backList" class="button button--secondary">Retour aux quiz</button></div><div id="attemptList" class="quiz-admin-list"></div></section>
+        <section id="review" hidden><div class="view-heading"><div><h2>Correction</h2><p>Attribuez une note à chaque réponse libre.</p></div></div><div id="reviewContent"></div><form id="gradeForm"><div id="gradeFields" class="quiz-fields"></div><div class="editor-footer"><p>La note finale sera envoyée par email après validation.</p><div class="form-actions"><button type="button" id="backAttempts" class="button button--secondary">Annuler</button><button type="submit" class="button button--primary">Finaliser et envoyer le résultat</button></div></div></form></section>
+    </main>
+    <script type="module" src="./admin-quizzes.js"></script>
+</body>
+</html>
