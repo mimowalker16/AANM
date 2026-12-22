@@ -27,6 +27,8 @@ export default defineConfig({
                 adminDashboard: resolve(__dirname, 'admin-dashboard.html'),
                 adminSeminarDetail: resolve(__dirname, 'admin-seminar-detail.html'),
                 seminarRegister: resolve(__dirname, 'seminar-register.html'),
+                quiz: resolve(__dirname, 'quiz.html'),
+                adminQuizzes: resolve(__dirname, 'admin-quizzes.html'),
                 mobileTest: resolve(__dirname, 'mobile-test.html')
             },
             output: {

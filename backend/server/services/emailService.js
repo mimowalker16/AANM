@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { config } from '../config/index.js';
+import { renderEmail } from './emailTemplates.js';
 
 class EmailService {
     constructor() {
@@ -167,7 +168,7 @@ class EmailService {
             ? `<a href="${this.escapeAttribute(details.participationValue)}">${this.escapeHtml(details.participationValue)}</a>`
             : this.escapeHtml(details.participationValue);
 
-        const html = `
+        const html = renderEmail({ title: "Votre inscription est confirmée", bodyHtml: `
             <div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937;">
                 <p>Bonjour ${this.escapeHtml(greetingName)},</p>
                 <p>Votre paiement a été vérifié et votre inscription au séminaire AANM est confirmée.</p>
@@ -180,7 +181,7 @@ class EmailService {
                 <p>Merci pour votre confiance.</p>
                 <p>L'équipe AANM</p>
             </div>
-        `;
+        ` });
 
         return {
             to: row.email,
@@ -234,7 +235,7 @@ class EmailService {
         const htmlDescription = details.description
             ? `<p><strong>Description :</strong> ${this.escapeHtml(details.description)}</p>`
             : '';
-        const html = `
+        const html = renderEmail({ title: 'Mise à jour du séminaire', bodyHtml: `
             <div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937;">
                 <p>Bonjour ${this.escapeHtml(greetingName)},</p>
                 <p>Les informations de votre séminaire AANM ont été mises à jour.</p>
@@ -251,7 +252,7 @@ class EmailService {
                 <p>Merci de prendre en compte ces nouvelles informations.</p>
                 <p>L'équipe AANM</p>
             </div>
-        `;
+        ` });
 
         return {
             to: row.email,
@@ -293,7 +294,7 @@ class EmailService {
             "L'équipe AANM"
         ].join('\n');
 
-        const html = `
+        const html = renderEmail({ title: 'Inscription en attente', bodyHtml: `
             <div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937;">
                 <p>Bonjour,</p>
                 <p>Une inscription est en attente d'approbation depuis plus de 5 heures.</p>
@@ -308,7 +309,7 @@ class EmailService {
                 <p>Connectez-vous au tableau de bord administrateur pour vérifier le paiement et approuver ou supprimer l'inscription.</p>
                 <p>L'équipe AANM</p>
             </div>
-        `;
+        ` });
 
         return {
             to: config.email.replyTo,
@@ -401,12 +402,10 @@ class EmailService {
             to: recipient,
             subject: 'Test email - AANM',
             text: "Ceci est un email de test depuis le service d'administration AANM.",
-            html: `
-                <div style="font-family:Arial,sans-serif;line-height:1.6;color:#1f2937;">
-                    <p>Ceci est un email de test depuis le service d'administration AANM.</p>
-                    <p>Si vous le recevez, la configuration email de production fonctionne.</p>
-                </div>
-            `
+            html: renderEmail({ title: 'Test de messagerie', bodyHtml: `
+                <p style="margin:0 0 16px;">Ceci est un email de test depuis le service d'administration AANM.</p>
+                <p style="margin:0;">Si vous le recevez, la configuration email de production fonctionne.</p>
+            ` })
         };
 
         return this.resolveProvider() === 'resend'
@@ -426,10 +425,11 @@ class EmailService {
         }
 
         try {
+            const { idempotencyKey, ...smtpMessage } = message;
             await transporter.sendMail({
                 from: config.email.from,
                 replyTo: config.email.replyTo || undefined,
-                ...message
+                ...smtpMessage
             });
             console.log(`Email sent successfully to ${message.to}`);
         } catch (error) {
@@ -478,7 +478,8 @@ class EmailService {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${config.email.resendApiKey}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    ...(message.idempotencyKey ? { 'Idempotency-Key': message.idempotencyKey } : {})
                 },
                 body: JSON.stringify({
                     from: config.email.from,
@@ -509,7 +510,7 @@ class EmailService {
 
             const result = await response.json();
             console.log(`Email sent successfully via Resend to ${message.to}`, { id: result.id });
-            return { sent: true, skipped: false };
+            return { sent: true, skipped: false, providerMessageId: result.id || null };
         } catch (error) {
             const failure = this.describeDeliveryError(error);
 
