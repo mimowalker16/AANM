@@ -17,6 +17,7 @@ import { createQuizRouter, workerAuth } from './routes/quizzes.js';
 import { QuizRepository } from './database/quizzes.js';
 import emailService from './services/emailService.js';
 import { createLocalQuizWorker, useLocalQuizWorker } from './services/localQuizWorker.js';
+import { validateQuizConfiguration } from './services/quizConfig.js';
 
 const app = express();
 let localQuizWorker = null;
@@ -53,11 +54,9 @@ app.use('/api/admin', adminRateLimiter, adminRoutes);
 app.use('/api/seminaires', publicReadRateLimiter, seminaireRoutes);
 app.use('/api/articles', publicReadRateLimiter, articleRoutes);
 if (process.env.QUIZ_ENABLED === 'true') {
-    const missing = ['QUIZ_SECRET', 'QUIZ_WORKER_SECRET'].filter(name => !process.env[name] || process.env[name].length < 32);
-    const retentionDays = Number(process.env.QUIZ_RETENTION_DAYS);
     const localWorkerEnabled = useLocalQuizWorker({ ...process.env, NODE_ENV: config.server.nodeEnv });
-    if (missing.length || process.env.QUIZ_SECRET === process.env.QUIZ_WORKER_SECRET || (!localWorkerEnabled && process.env.QUIZ_WORKER_CONFIGURED !== 'true') || !emailService.isConfigured() || !Number.isSafeInteger(retentionDays) || retentionDays < 1 || retentionDays > 3650) throw new Error('Quiz requires independent strong secrets, configured email, a scheduled worker and a retention period of 1–3650 days.');
-    if (config.server.nodeEnv === 'production' && (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) throw new Error('Quiz requires explicitly configured admin credentials and a strong JWT secret.');
+    const quizConfigErrors = validateQuizConfiguration(process.env, { nodeEnv: config.server.nodeEnv, emailConfigured: emailService.isConfigured() });
+    if (quizConfigErrors.length) throw new Error(`Quiz configuration invalid: ${quizConfigErrors.join('; ')}.`);
     app.use('/api/quizzes', createQuizRouter());
     app.use('/api/admin/quizzes', createQuizRouter({ admin: true }));
     const mail = message => emailService.resolveProvider() === 'resend' ? emailService.sendWithResend(message) : emailService.sendWithSmtp(message);
